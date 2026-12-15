@@ -11,7 +11,7 @@ from utils import ler_opcao
 def exibir_menu():
     """Exibe as opções do sistema."""
     print("\n========== CARANGOS S/A ==========")
-    print("1 - Operacional")
+    print("1 - Menu Operacional")
     print("2 - Estoque")
     print("3 - Financeiro")
     print("4 - Recursos Humanos")
