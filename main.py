@@ -58,4 +58,15 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+
+    import sys
+
+    if "--gui" in sys.argv:
+
+        from front import iniciar_frontend
+
+        iniciar_frontend()
+
+    else:
+
+        main()
