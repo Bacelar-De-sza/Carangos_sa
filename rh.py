@@ -1,18 +1,24 @@
+# Autor(es): preencher nome do integrante de RH | Turma: preencher | Data: 16/12/2026
+"""Módulo 4 - Recursos Humanos e folha de pagamento da Carangos S/A.
+
+As tabelas de INSS e IRRF são as tabelas DIDÁTICAS do enunciado.
+"""
+
 import config
 import relatorio_modelo
 import utils
 
-AUTORES = ["Nome do Aluno"]  # TODO: trocar pelo(s) seu(s) nome(s)
+AUTORES = ["Nome do integrante de RH"]  # Preencher com o nome real do autor.
 
 
 # ---------------------------------------------------------------- validação
 def normalizar_cpf(texto):
     """Remove pontos/traço e valida: precisa ter exatamente 11 dígitos numéricos."""
     cpf = texto.strip().replace(".", "").replace("-", "")
-    if not cpf.isdigit():
+    if not cpf.isascii() or not cpf.isdigit():
         raise ValueError("o CPF deve conter apenas números (pontos e traço são aceitos)")
-    if len(cpf) != 11:
-        raise ValueError("o CPF deve ter exatamente 11 dígitos")
+    if len(cpf) != config.CPF_DIGITOS:
+        raise ValueError(f"o CPF deve ter exatamente {config.CPF_DIGITOS} dígitos")
     return cpf
 
 
@@ -32,15 +38,15 @@ def ler_cpf():
 
 def ler_cargo():
     """Lê o cargo e confere na tabela de valores-hora (KeyError tratado)."""
-    nomes = {cargo.lower(): cargo for cargo in config.VALOR_HORA}
+    nomes = {cargo.lower(): cargo for cargo in config.VALOR_HORA_CARGOS}
     while True:
-        digitado = input(f"Cargo ({', '.join(config.VALOR_HORA)}): ").strip().lower()
+        digitado = input(f"Cargo ({', '.join(config.VALOR_HORA_CARGOS)}): ").strip().lower()
         try:
             cargo = nomes[digitado]
-            config.VALOR_HORA[cargo]  # garante que existe na tabela
+            config.VALOR_HORA_CARGOS[cargo]  # garante que existe na tabela
             return cargo
         except KeyError:
-            print(f"Cargo inexistente. Escolha um destes: {', '.join(config.VALOR_HORA)}.")
+            print(f"Cargo inexistente. Escolha um destes: {', '.join(config.VALOR_HORA_CARGOS)}.")
 
 
 # ---------------------------------------------------------------- cadastro
@@ -66,8 +72,8 @@ def cadastrar_funcionario(funcionarios):
         "filhos": utils.ler_inteiro("Quantidade de filhos: ", minimo=0),
         "cargo": ler_cargo(),
         "horas": utils.ler_float(
-            f"Horas trabalhadas no mês (0 a {config.HORAS_MAXIMAS_MES}): ",
-            minimo=0, maximo=config.HORAS_MAXIMAS_MES),
+            f"Horas trabalhadas no mês (0 a {config.HORAS_MAXIMAS}): ",
+            minimo=0, maximo=config.HORAS_MAXIMAS),
     })
     print(f"Funcionário {nome} cadastrado com sucesso.")
     return True
@@ -87,35 +93,35 @@ def cadastrar_varios(funcionarios):
 # ---------------------------------------------------------------- cálculos
 def calcular_salario_base(valor_hora, horas):
     """Salário base = valor-hora x min(horas, 160). Abaixo de 160 h é proporcional."""
-    return valor_hora * min(horas, config.CARGA_HORARIA_PADRAO)
+    return valor_hora * min(horas, config.HORAS_PADRAO)
 
 
 def calcular_horas_extras(cargo, valor_hora, horas):
     """Horas acima de 160 com +50%, só para cargos em CARGOS_COM_HORA_EXTRA."""
-    if cargo not in config.CARGOS_COM_HORA_EXTRA or horas <= config.CARGA_HORARIA_PADRAO:
+    if cargo not in config.CARGOS_COM_HORA_EXTRA or horas <= config.HORAS_PADRAO:
         return 0.0
-    return (horas - config.CARGA_HORARIA_PADRAO) * valor_hora * (1 + config.ACRESCIMO_HORA_EXTRA)
+    return (horas - config.HORAS_PADRAO) * valor_hora * (1 + config.PERCENTUAL_HORA_EXTRA)
 
 
 def calcular_inss(salario_bruto):
     """INSS progressivo: cada faixa incide só sobre a parte do salário dentro dela (teto R$ 917,50)."""
-    base = min(salario_bruto, config.INSS_TETO_SALARIO)
+    base = min(salario_bruto, config.TETO_BASE_INSS)
     desconto = 0.0
     inicio_faixa = 0.0
-    for limite, aliquota in config.INSS_FAIXAS:
+    for limite, aliquota in config.TABELA_INSS:
         if base > inicio_faixa:
             desconto += (min(base, limite) - inicio_faixa) * aliquota
         inicio_faixa = limite
-    return min(desconto, config.INSS_TETO_DESCONTO)
+    return min(desconto, config.TETO_DESCONTO_INSS)
 
 
 def calcular_irrf(salario_bruto, inss, filhos):
     """IRRF = base x alíquota - dedução; base = bruto - INSS - 190 x filhos. Nunca negativo."""
-    base_ir = salario_bruto - inss - config.DEDUCAO_POR_FILHO * filhos
+    base_ir = salario_bruto - inss - config.DEDUCAO_DEPENDENTE * filhos
     if base_ir <= 0:
         return 0.0
-    for limite, aliquota, deducao in config.IRRF_FAIXAS:
-        if base_ir <= limite:
+    for limite, aliquota, deducao in config.TABELA_IRRF:
+        if limite is None or base_ir <= limite:
             return max(base_ir * aliquota - deducao, 0.0)
     return 0.0
 
@@ -123,9 +129,9 @@ def calcular_irrf(salario_bruto, inss, filhos):
 def calcular_folha_funcionario(func):
     """Calcula toda a folha de um funcionário e retorna um dicionário com os resultados."""
     try:
-        valor_hora = config.VALOR_HORA[func["cargo"]]
+        valor_hora = config.VALOR_HORA_CARGOS[func["cargo"]]
     except KeyError:
-        raise ValueError(f"cargo '{func['cargo']}' inexistente na tabela de valores-hora")
+        raise ValueError(f"cargo {func.get('cargo')} inexistente na tabela de valores-hora") from None
     base = calcular_salario_base(valor_hora, func["horas"])
     extras = calcular_horas_extras(func["cargo"], valor_hora, func["horas"])
     bruto = base + extras
@@ -142,45 +148,104 @@ def calcular_folha_funcionario(func):
 def calcular_folha(funcionarios):
     """Calcula a folha de todos, ordenada por nome. Retorna (lista de folhas, total líquido)."""
     folhas = [calcular_folha_funcionario(f) for f in funcionarios]
-    folhas.sort(key=lambda f: f["nome"].lower())
-    return folhas, sum(f["salario_liquido"] for f in folhas)
+    folhas.sort(key=lambda f: f["nome"].casefold())
+    return folhas, sum((f["salario_liquido"] for f in folhas), 0.0)
 
 
 # ---------------------------------------------------------------- exibição / relatório
 def _linha_folha(f):
-    """Monta uma linha de texto da folha de um funcionário."""
-    return (f"{f['nome']} | {f['cargo']} | Bruto {utils.formatar_moeda(f['salario_bruto'])} | "
-            f"H.Extras {utils.formatar_moeda(f['horas_extras'])} | INSS {utils.formatar_moeda(f['inss'])} | "
-            f"IRRF {utils.formatar_moeda(f['irrf'])} | Líquido {utils.formatar_moeda(f['salario_liquido'])} | "
-            f"Paga IR: {f['paga_ir']}")
+    """Monta uma linha da tabela de pagamento de um funcionário."""
+    return " | ".join([
+        f["nome"], f["cargo"],
+        utils.formatar_moeda(f["salario_base"]),
+        utils.formatar_moeda(f["salario_bruto"]),
+        utils.formatar_moeda(f["horas_extras"]),
+        utils.formatar_moeda(f["inss"]),
+        utils.formatar_moeda(f["irrf"]),
+        utils.formatar_moeda(f["salario_liquido"]),
+        f["paga_ir"],
+    ])
+
+
+def montar_dados_rh(funcionarios):
+    """Organiza os resultados numéricos e preserva o cadastro para nova visita."""
+    folhas, total = calcular_folha(funcionarios)
+    return {
+        "funcionarios": [dict(func) for func in funcionarios],
+        "folha": folhas,
+        "quantidade_funcionarios": len(folhas),
+        "total_folha_bruta": sum((f["salario_bruto"] for f in folhas), 0.0),
+        "total_horas_extras": sum((f["horas_extras"] for f in folhas), 0.0),
+        "total_inss": sum((f["inss"] for f in folhas), 0.0),
+        "total_irrf": sum((f["irrf"] for f in folhas), 0.0),
+        "total_folha_liquida": total,
+    }
+
+
+def montar_secoes_rh(dados):
+    """Monta o conteúdo da folha em ordem alfabética para tela e relatório."""
+    return [
+        {"titulo": "FOLHA POR FUNCIONÁRIO (ordem alfabética)", "linhas": [
+            "Nome | Cargo | Salário base | Bruto | Horas extras | INSS | IRRF | Líquido | Paga IR",
+            *[_linha_folha(f) for f in dados["folha"]]
+        ]},
+        {"titulo": "RESUMO DA FOLHA", "linhas": [
+            f"Funcionários: {dados['quantidade_funcionarios']}",
+            f"Total bruto: {utils.formatar_moeda(dados['total_folha_bruta'])}",
+            f"Total de horas extras (R$): {utils.formatar_moeda(dados['total_horas_extras'])}",
+            f"Total de INSS: {utils.formatar_moeda(dados['total_inss'])}",
+            f"Total de IRRF: {utils.formatar_moeda(dados['total_irrf'])}",
+            f"Total da folha (líquido): {utils.formatar_moeda(dados['total_folha_liquida'])}",
+            "Tabelas de INSS e IRRF didáticas, conforme o enunciado.",
+        ]},
+    ]
 
 
 def exibir_folha(funcionarios):
-    """Mostra a folha na tela. Sem funcionários: apenas informa."""
+    """Mostra a folha na tela, desde que haja o cadastro mínimo."""
     if not funcionarios:
-        print("Nenhum funcionário cadastrado. Cadastre ao menos um antes de ver a folha.")
+        print("Nenhum funcionário cadastrado. Cadastre funcionários antes de ver a folha.")
         return
-    folhas, total = calcular_folha(funcionarios)
+    if len(funcionarios) < config.MINIMO_FUNCIONARIOS:
+        print(f"Cadastre pelo menos {config.MINIMO_FUNCIONARIOS} funcionários.")
+        return
+    dados = montar_dados_rh(funcionarios)
     print("\n=== FOLHA DE PAGAMENTO ===")
-    for f in folhas:
-        print(_linha_folha(f))
-    print(f"TOTAL DA FOLHA (líquido): {utils.formatar_moeda(total)}")
+    for secao in montar_secoes_rh(dados):
+        print(f"\n{secao['titulo']}")
+        for linha in secao["linhas"]:
+            print(linha)
 
 
-def gerar_relatorio_rh(funcionarios, formato):
-    """Gera o relatório de RH (txt/json) via relatorio_modelo. Retorna o caminho ou None."""
+def gerar_relatorio_rh(dados, formato):
+    """Gera TXT/JSON pelo modelo compartilhado e devolve o caminho ou None."""
+    funcionarios = dados.get("funcionarios", [])
     if not funcionarios:
         print("Nenhum funcionário cadastrado. Não há folha para gerar o relatório.")
         return None
-    folhas, total = calcular_folha(funcionarios)
-    cabecalho = relatorio_modelo.criar_cabecalho("rh", "Folha de pagamento", AUTORES)
-    secoes = [
-        {"titulo": "FOLHA POR FUNCIONÁRIO (ordem alfabética)", "linhas": [_linha_folha(f) for f in folhas]},
-        {"titulo": "RESUMO", "linhas": [
-            f"Funcionários: {len(folhas)} | Total da folha (líquido): {utils.formatar_moeda(total)}"]},
-    ]
-    resumo = {"quantidade_funcionarios": len(folhas), "total_folha_liquida": round(total, 2)}
-    return relatorio_modelo.salvar_relatorio(cabecalho, secoes, {"folha": folhas}, resumo, formato)
+    if len(funcionarios) < config.MINIMO_FUNCIONARIOS:
+        print(f"Cadastre pelo menos {config.MINIMO_FUNCIONARIOS} funcionários.")
+        return None
+    try:
+        resultados = montar_dados_rh(funcionarios)
+        cabecalho = relatorio_modelo.criar_cabecalho("rh", "Folha de pagamento", AUTORES)
+        resumo = {
+            chave: valor
+            for chave, valor in resultados.items()
+            if chave not in ("funcionarios", "folha")
+        }
+        # Exporta apenas os dados necessários à folha, sem CPF, RG ou endereço.
+        caminho = relatorio_modelo.salvar_relatorio(
+            cabecalho, montar_secoes_rh(resultados),
+            {"folha": resultados["folha"]}, resumo, formato
+        )
+    except ValueError as erro:
+        print(f"Não foi possível gerar o relatório: {erro}")
+        return None
+    else:
+        if caminho is not None:
+            print(f"Relatório gerado em: {caminho}")
+        return caminho
 
 
 def criar_funcionarios_exemplo():
@@ -211,10 +276,15 @@ def carregar_exemplos(funcionarios):
 
 
 def menu_rh(funcionarios):
-    """Menu do módulo. Recebe e RETORNA a lista de funcionários (sem usar global)."""
+    """Coordena as ações do setor, sem alterar o dicionário do menu principal."""
     while True:
         print("\n=== RECURSOS HUMANOS ===")
-        print("1 - Cadastrar funcionários\n2 - Exibir folha de pagamento\n3 - Gerar relatório (1-TXT / 2-JSON)\n4 - Carregar funcionários de exemplo\n0 - Voltar")
+        print(f"Funcionários cadastrados: {len(funcionarios)} (mínimo: {config.MINIMO_FUNCIONARIOS})")
+        print("1 - Cadastrar funcionários")
+        print("2 - Exibir folha de pagamento")
+        print("3 - Gerar relatório (1-TXT / 2-JSON)")
+        print("4 - Carregar funcionários fictícios de exemplo")
+        print("0 - Voltar")
         opcao = utils.ler_opcao("Escolha: ", ["0", "1", "2", "3", "4"])
         try:
             if opcao == "1":
@@ -222,25 +292,33 @@ def menu_rh(funcionarios):
             elif opcao == "2":
                 exibir_folha(funcionarios)
             elif opcao == "3":
-                formato = {"1": "txt", "2": "json"}[utils.ler_opcao("Formato (1-TXT / 2-JSON): ", ["1", "2"])]
-                caminho = gerar_relatorio_rh(funcionarios, formato)
-                if caminho:
-                    print(f"Relatório gerado em: {caminho}")
+                if len(funcionarios) < config.MINIMO_FUNCIONARIOS:
+                    print(f"Cadastre pelo menos {config.MINIMO_FUNCIONARIOS} funcionários antes de gerar o relatório.")
+                    continue
+                escolha = utils.ler_opcao("Formato (1-TXT / 2-JSON): ", ["1", "2"])
+                formato = "txt" if escolha == "1" else "json"
+                gerar_relatorio_rh({"funcionarios": funcionarios}, formato)
             elif opcao == "4":
                 carregar_exemplos(funcionarios)
+            elif not funcionarios:
+                return None
+            elif len(funcionarios) < config.MINIMO_FUNCIONARIOS:
+                print(f"Complete o mínimo de {config.MINIMO_FUNCIONARIOS} funcionários.")
             else:
-                return funcionarios
+                return montar_dados_rh(funcionarios)
         except ValueError as erro:
-            print(f"Erro: {erro}.")
-        else:
-            pass
-        finally:
-            if opcao == "0":
-                print("Retornando ao menu...")
+            print(f"Erro: {erro}. Confira os dados e tente novamente.")
+
+
+def executar(dados_sistema):
+    """Recupera os funcionários e devolve os resultados ao main.py e ao front.py."""
+    anteriores = dados_sistema.get("rh", {}).get("funcionarios", [])
+    funcionarios = [dict(func) for func in anteriores]
+    return menu_rh(funcionarios)
 
 
 if __name__ == "__main__":
     try:
-        menu_rh(criar_funcionarios_exemplo())
-    except KeyboardInterrupt:
+        executar({})
+    except (KeyboardInterrupt, EOFError):
         print("\nPrograma encerrado pelo usuário.")
