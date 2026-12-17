@@ -1,5 +1,7 @@
-# Autor(es): preencher | Turma: preencher | Data: preencher
+# Autor(es): Célio Henrique Bacelar de Souza, Alex, Erick Carvalhal e João Vitor | Turma: DS 105039 | Data: 16/12/2026
 """Ponto de entrada e integração dos setores da Carangos S/A."""
+
+import sys
 
 import operacional
 import estoque
@@ -11,7 +13,7 @@ from utils import ler_opcao
 def exibir_menu():
     """Exibe as opções do sistema."""
     print("\n========== CARANGOS S/A ==========")
-    print("1 - Menu Operacional")
+    print("1 - Operacional")
     print("2 - Estoque")
     print("3 - Financeiro")
     print("4 - Recursos Humanos")
@@ -58,4 +60,9 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if "--gui" in sys.argv[1:]:
+        from front import iniciar_frontend
+
+        iniciar_frontend()
+    else:
+        main()

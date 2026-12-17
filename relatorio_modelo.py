@@ -1,4 +1,4 @@
-# Autor(es): preencher | Turma: preencher | Data: preencher
+# Autor(es): Célio Henrique Bacelar de Souza, Alex, Erick Carvalhal e João Vitor | Turma: DS 105039 | Data: 16/12/2026
 """Modelo compartilhado de relatórios. Apenas este módulo grava arquivos."""
 
 from datetime import datetime
