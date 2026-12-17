@@ -1,0 +1,51 @@
+============================================================
+CARANGOS S/A - RELATÓRIO OPERACIONAL - PRODUÇÃO SEMANAL
+Gerado em: 16/12/2026 12:28:49   Autor(es): SEU NOME COMPLETO
+============================================================
+
+[1] PRODUÇÃO DA SEMANA
+Turno | Segunda | Terça | Quarta | Quinta | Sexta | Sábado
+manha | 10 | 10 | 10 | 10 | 10 | 10
+tarde | 10 | 10 | 10 | 10 | 10 | 10
+noite | 8 | 8 | 8 | 8 | 8 | 8
+
+[2] PRODUÇÃO REAL X CAPACIDADE IDEAL
+--- MANHA ---
+Participação na capacidade total: 35,71%
+Semana: 60 | Ideal: 60
+Média diária: 10.00 | Ideal: 10
+Projeção mensal: 250.00 | Ideal: 250
+Projeção anual: 3000.00 | Ideal: 3000
+Diferença mensal: 0.00 veículos (negativa = excedente)
+Eficiência: 100,00% - Excelente
+--- TARDE ---
+Participação na capacidade total: 35,71%
+Semana: 60 | Ideal: 60
+Média diária: 10.00 | Ideal: 10
+Projeção mensal: 250.00 | Ideal: 250
+Projeção anual: 3000.00 | Ideal: 3000
+Diferença mensal: 0.00 veículos (negativa = excedente)
+Eficiência: 100,00% - Excelente
+--- NOITE ---
+Participação na capacidade total: 28,57%
+Semana: 48 | Ideal: 48
+Média diária: 8.00 | Ideal: 8
+Projeção mensal: 200.00 | Ideal: 200
+Projeção anual: 2400.00 | Ideal: 2400
+Diferença mensal: 0.00 veículos (negativa = excedente)
+Eficiência: 100,00% - Excelente
+--- GERAL ---
+Participação na capacidade total: 100,00%
+Semana: 168 | Ideal: 168
+Média diária: 28.00 | Ideal: 28
+Projeção mensal: 700.00 | Ideal: 700
+Projeção anual: 8400.00 | Ideal: 8400
+Diferença mensal: 0.00 veículos (negativa = excedente)
+Eficiência: 100,00% - Excelente
+
+[3] SIMULAÇÃO 2 X 3 TURNOS
+2 turnos: 500 veículos/mês
+3 turnos: 700 veículos/mês
+Ganho: +200 veículos/mês (+40,00%)
+
+============================================================

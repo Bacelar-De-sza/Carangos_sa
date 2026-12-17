@@ -1,0 +1,123 @@
+{
+    "empresa": "Carangos S/A",
+    "modulo": "operacional",
+    "titulo": "Produção semanal",
+    "gerado_em": "2026-12-16 12:28:47",
+    "autores": [
+        "SEU NOME COMPLETO"
+    ],
+    "dados": {
+        "manha": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10
+        ],
+        "tarde": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10
+        ],
+        "noite": [
+            8,
+            8,
+            8,
+            8,
+            8,
+            8
+        ]
+    },
+    "resumo": {
+        "total_semanal": 168,
+        "media_diaria": 28.0,
+        "projecao_mensal": 700.0,
+        "projecao_anual": 8400.0,
+        "ideal": {
+            "dia": 28.0,
+            "semana": 168.0,
+            "mes": 700.0,
+            "ano": 8400.0
+        },
+        "participacao_ideal": 100.0,
+        "diferenca_mensal": 0.0,
+        "eficiencia": 100.0,
+        "classificacao": "Excelente",
+        "por_turno": {
+            "manha": {
+                "total_semanal": 60,
+                "media_diaria": 10.0,
+                "projecao_mensal": 250.0,
+                "projecao_anual": 3000.0,
+                "ideal": {
+                    "dia": 10.0,
+                    "semana": 60.0,
+                    "mes": 250.0,
+                    "ano": 3000.0
+                },
+                "participacao_ideal": 35.714285714285715,
+                "diferenca_mensal": 0.0,
+                "eficiencia": 100.0,
+                "classificacao": "Excelente"
+            },
+            "tarde": {
+                "total_semanal": 60,
+                "media_diaria": 10.0,
+                "projecao_mensal": 250.0,
+                "projecao_anual": 3000.0,
+                "ideal": {
+                    "dia": 10.0,
+                    "semana": 60.0,
+                    "mes": 250.0,
+                    "ano": 3000.0
+                },
+                "participacao_ideal": 35.714285714285715,
+                "diferenca_mensal": 0.0,
+                "eficiencia": 100.0,
+                "classificacao": "Excelente"
+            },
+            "noite": {
+                "total_semanal": 48,
+                "media_diaria": 8.0,
+                "projecao_mensal": 200.0,
+                "projecao_anual": 2400.0,
+                "ideal": {
+                    "dia": 8.0,
+                    "semana": 48.0,
+                    "mes": 200.0,
+                    "ano": 2400.0
+                },
+                "participacao_ideal": 28.57142857142857,
+                "diferenca_mensal": 0.0,
+                "eficiencia": 100.0,
+                "classificacao": "Excelente"
+            },
+            "geral": {
+                "total_semanal": 168,
+                "media_diaria": 28.0,
+                "projecao_mensal": 700.0,
+                "projecao_anual": 8400.0,
+                "ideal": {
+                    "dia": 28.0,
+                    "semana": 168.0,
+                    "mes": 700.0,
+                    "ano": 8400.0
+                },
+                "participacao_ideal": 100.0,
+                "diferenca_mensal": 0.0,
+                "eficiencia": 100.0,
+                "classificacao": "Excelente"
+            }
+        },
+        "simulacao": {
+            "dois_turnos": 500.0,
+            "tres_turnos": 700.0,
+            "ganho_veiculos": 200.0,
+            "ganho_percentual": 40.0
+        }
+    }
+}
